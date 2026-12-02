@@ -182,7 +182,7 @@ export const defaultInvitation: InvitationSettings = {
   primaryColor: "#7b1822",
   paperColor: "#fffaf0",
   goldColor: "#b59655",
-  musicUrl: "",
+  musicUrl: "/nhac-cuoi/today-i-wear-forever.mp3",
   thankYouMessage:
     "Cảm ơn bạn đã dành thời gian đến chung vui và gửi những lời chúc tốt đẹp nhất đến chúng mình.",
   giftDetails: {
