@@ -45,6 +45,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
+const INVITATION_STORAGE_VERSION = 2;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -228,6 +229,9 @@ function normalizeInvitation(value: unknown): InvitationSettings {
   const isLegacyDefaultVenue =
     storedVenueName === LEGACY_DEFAULT_VENUE_NAME &&
     storedVenueAddress === LEGACY_DEFAULT_VENUE_ADDRESS;
+  const storedMusicUrl = stringOr(source.musicUrl, fallback.musicUrl);
+  const shouldMigrateLegacyMusic =
+    source.storageVersion !== INVITATION_STORAGE_VERSION && !storedMusicUrl.trim();
 
   return {
     groomName: isLegacyDefaultCouple ? fallback.groomName : storedGroomName,
@@ -252,7 +256,7 @@ function normalizeInvitation(value: unknown): InvitationSettings {
     primaryColor: stringOr(source.primaryColor, fallback.primaryColor),
     paperColor: stringOr(source.paperColor, fallback.paperColor),
     goldColor: stringOr(source.goldColor, fallback.goldColor),
-    musicUrl: stringOr(source.musicUrl, fallback.musicUrl),
+    musicUrl: shouldMigrateLegacyMusic ? fallback.musicUrl : storedMusicUrl,
     thankYouMessage: stringOr(source.thankYouMessage, fallback.thankYouMessage),
     giftDetails: normalizeGift(source.giftDetails, fallback.giftDetails),
   };
@@ -326,7 +330,11 @@ function invitationForStorage(invitation: InvitationSettings) {
     ...content
   } = invitation;
   const { qrImage: _qrImage, ...giftContent } = giftDetails;
-  return { ...content, giftDetails: giftContent };
+  return {
+    ...content,
+    giftDetails: giftContent,
+    storageVersion: INVITATION_STORAGE_VERSION,
+  };
 }
 
 function mergeStoredContentWithImages(
