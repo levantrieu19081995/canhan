@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+*.log
+.DS_Store
+*.tsbuildinfo
+.env*
+!.env.example
+
+# Dữ liệu và thông tin kết nối riêng tư
+data/*.xlsx
+google-apps-script/
+
+# Tài liệu dựng và kiểm thử chỉ dùng trên máy phát triển
+videothiep.mp4
+video_reference_frames/
+.vercel/

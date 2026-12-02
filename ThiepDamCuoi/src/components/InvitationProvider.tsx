@@ -1,0 +1,558 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
+
+import {
+  defaultInvitation,
+  normalizeLunarDate,
+  type Attendance,
+  type DressCodeColor,
+  type DressCodeDetails,
+  type FamilyDetails,
+  type GalleryImage,
+  type GiftDetails,
+  type InvitationSettings,
+  type LoveVideo,
+  type RSVPEntry,
+  type RSVPInput,
+  type WeddingScheduleItem,
+  type WeddingSide,
+} from "@/lib/invitation";
+
+export type {
+  Attendance,
+  DressCodeColor,
+  DressCodeDetails,
+  FamilyDetails,
+  GalleryImage,
+  GiftDetails,
+  InvitationSettings,
+  LoveVideo,
+  RSVPEntry,
+  RSVPInput,
+  WeddingScheduleItem,
+  WeddingSide,
+} from "@/lib/invitation";
+
+const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
+const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
+const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
+const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
+const LEGACY_DEFAULT_GROOM_SHORT_NAME = "Minh Khang";
+const LEGACY_DEFAULT_BRIDE_NAME = "Trần Ngọc Anh";
+const LEGACY_DEFAULT_BRIDE_SHORT_NAME = "Ngọc Anh";
+const LEGACY_DEFAULT_VENUE_NAME = "The Adora Center";
+const LEGACY_DEFAULT_VENUE_ADDRESS =
+  "431 Hoàng Văn Thụ, Phường 4, Quận Tân Bình, TP. Hồ Chí Minh";
+
+export interface InvitationContextValue {
+  invitation: InvitationSettings;
+  setInvitation: Dispatch<SetStateAction<InvitationSettings>>;
+  loveVideos: LoveVideo[];
+  rsvps: RSVPEntry[];
+  addRsvp: (input: RSVPInput) => Promise<RSVPEntry>;
+  removeRsvp: (id: string) => Promise<void>;
+  refreshRsvps: () => Promise<void>;
+  refreshImages: () => Promise<void>;
+  refreshLoveVideos: () => Promise<void>;
+  resetInvitation: () => void;
+  isHydrated: boolean;
+}
+
+interface InvitationProviderProps {
+  children: ReactNode;
+}
+
+const InvitationContext = createContext<InvitationContextValue | undefined>(undefined);
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function booleanOr(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+function normalizeFamily(value: unknown, fallback: FamilyDetails): FamilyDetails {
+  const family = asRecord(value);
+  if (!family) return { ...fallback };
+
+  return {
+    fatherName: stringOr(family.fatherName, fallback.fatherName),
+    motherName: stringOr(family.motherName, fallback.motherName),
+    address: stringOr(family.address, fallback.address),
+  };
+}
+
+function normalizeGift(value: unknown, fallback: GiftDetails): GiftDetails {
+  const gift = asRecord(value);
+  if (!gift) return { ...fallback };
+
+  return {
+    enabled: booleanOr(gift.enabled, fallback.enabled),
+    bankName: stringOr(gift.bankName, fallback.bankName),
+    accountName: stringOr(gift.accountName, fallback.accountName),
+    accountNumber: stringOr(gift.accountNumber, fallback.accountNumber),
+    qrImage: fallback.qrImage,
+  };
+}
+
+function normalizeGallery(value: unknown): GalleryImage[] {
+  if (!Array.isArray(value)) {
+    return defaultInvitation.gallery.map((image) => ({ ...image }));
+  }
+
+  return value.flatMap((item, index) => {
+    const image = asRecord(item);
+    if (!image || typeof image.src !== "string" || !image.src.trim()) return [];
+
+    return [
+      {
+        id:
+          typeof image.id === "string" && image.id.trim()
+            ? image.id
+            : `gallery-${index + 1}`,
+        src: image.src,
+        alt: stringOr(image.alt, "Ảnh cưới"),
+      },
+    ];
+  });
+}
+
+function normalizeSchedule(value: unknown): WeddingScheduleItem[] {
+  if (!Array.isArray(value)) {
+    return defaultInvitation.schedule.map((item) => ({ ...item }));
+  }
+
+  return value.flatMap((item, index) => {
+    const scheduleItem = asRecord(item);
+    if (!scheduleItem) return [];
+    const title = stringOr(scheduleItem.title, "").trim();
+    if (!title) return [];
+
+    return [{
+      id: stringOr(scheduleItem.id, `schedule-${index + 1}`),
+      time: stringOr(scheduleItem.time, ""),
+      title,
+      description: stringOr(scheduleItem.description, ""),
+    }];
+  });
+}
+
+function normalizeDressColors(value: unknown): DressCodeColor[] {
+  if (!Array.isArray(value)) {
+    return defaultInvitation.dressCode.colors.map((color) => ({ ...color }));
+  }
+
+  return value.flatMap((item, index) => {
+    const color = asRecord(item);
+    if (!color) return [];
+    const name = stringOr(color.name, "").trim();
+    const hex = stringOr(color.hex, "").trim();
+    if (!name || !/^#[0-9a-f]{6}$/i.test(hex)) return [];
+
+    return [{
+      id: stringOr(color.id, `dress-color-${index + 1}`),
+      name,
+      hex,
+    }];
+  });
+}
+
+function normalizeDressCode(value: unknown, fallback: DressCodeDetails): DressCodeDetails {
+  const dressCode = asRecord(value);
+  if (!dressCode) {
+    return { ...fallback, colors: fallback.colors.map((color) => ({ ...color })) };
+  }
+
+  return {
+    enabled: booleanOr(dressCode.enabled, fallback.enabled),
+    title: stringOr(dressCode.title, fallback.title),
+    description: stringOr(dressCode.description, fallback.description),
+    colors: normalizeDressColors(dressCode.colors),
+  };
+}
+
+function cloneDefaultInvitation(): InvitationSettings {
+  return {
+    ...defaultInvitation,
+    groomFamily: { ...defaultInvitation.groomFamily },
+    brideFamily: { ...defaultInvitation.brideFamily },
+    giftDetails: { ...defaultInvitation.giftDetails },
+    gallery: defaultInvitation.gallery.map((image) => ({ ...image })),
+    schedule: defaultInvitation.schedule.map((item) => ({ ...item })),
+    dressCode: {
+      ...defaultInvitation.dressCode,
+      colors: defaultInvitation.dressCode.colors.map((color) => ({ ...color })),
+    },
+  };
+}
+
+function normalizeInvitation(value: unknown): InvitationSettings {
+  const source = asRecord(value);
+  const fallback = defaultInvitation;
+  if (!source) return cloneDefaultInvitation();
+
+  const storedWeddingDate = stringOr(source.weddingDate, fallback.weddingDate);
+  const storedLunarDate = normalizeLunarDate(stringOr(source.lunarDate, fallback.lunarDate));
+  const isLegacyDefaultDate =
+    storedWeddingDate === LEGACY_DEFAULT_WEDDING_DATE &&
+    storedLunarDate === LEGACY_DEFAULT_LUNAR_DATE;
+  const storedGroomName = stringOr(source.groomName, fallback.groomName);
+  const storedGroomShortName = stringOr(source.groomShortName, fallback.groomShortName);
+  const storedBrideName = stringOr(source.brideName, fallback.brideName);
+  const storedBrideShortName = stringOr(source.brideShortName, fallback.brideShortName);
+  const isLegacyDefaultCouple =
+    storedGroomName === LEGACY_DEFAULT_GROOM_NAME &&
+    storedGroomShortName === LEGACY_DEFAULT_GROOM_SHORT_NAME &&
+    storedBrideName === LEGACY_DEFAULT_BRIDE_NAME &&
+    storedBrideShortName === LEGACY_DEFAULT_BRIDE_SHORT_NAME;
+  const storedVenueName = stringOr(source.venueName, fallback.venueName);
+  const storedVenueAddress = stringOr(source.venueAddress, fallback.venueAddress);
+  const isLegacyDefaultVenue =
+    storedVenueName === LEGACY_DEFAULT_VENUE_NAME &&
+    storedVenueAddress === LEGACY_DEFAULT_VENUE_ADDRESS;
+
+  return {
+    groomName: isLegacyDefaultCouple ? fallback.groomName : storedGroomName,
+    groomShortName: isLegacyDefaultCouple ? fallback.groomShortName : storedGroomShortName,
+    brideName: isLegacyDefaultCouple ? fallback.brideName : storedBrideName,
+    brideShortName: isLegacyDefaultCouple ? fallback.brideShortName : storedBrideShortName,
+    groomFamily: normalizeFamily(source.groomFamily, fallback.groomFamily),
+    brideFamily: normalizeFamily(source.brideFamily, fallback.brideFamily),
+    invitationText: stringOr(source.invitationText, fallback.invitationText),
+    weddingDate: isLegacyDefaultDate ? fallback.weddingDate : storedWeddingDate,
+    weddingTime: stringOr(source.weddingTime, fallback.weddingTime),
+    lunarDate: isLegacyDefaultDate ? fallback.lunarDate : storedLunarDate,
+    venueName: isLegacyDefaultVenue ? fallback.venueName : storedVenueName,
+    venueAddress: isLegacyDefaultVenue ? fallback.venueAddress : storedVenueAddress,
+    mapUrl: isLegacyDefaultVenue ? fallback.mapUrl : stringOr(source.mapUrl, fallback.mapUrl),
+    schedule: normalizeSchedule(source.schedule),
+    dressCode: normalizeDressCode(source.dressCode, fallback.dressCode),
+    heroImage: fallback.heroImage,
+    coupleImage: fallback.coupleImage,
+    thankYouImage: fallback.thankYouImage,
+    gallery: normalizeGallery(undefined),
+    primaryColor: stringOr(source.primaryColor, fallback.primaryColor),
+    paperColor: stringOr(source.paperColor, fallback.paperColor),
+    goldColor: stringOr(source.goldColor, fallback.goldColor),
+    musicUrl: stringOr(source.musicUrl, fallback.musicUrl),
+    thankYouMessage: stringOr(source.thankYouMessage, fallback.thankYouMessage),
+    giftDetails: normalizeGift(source.giftDetails, fallback.giftDetails),
+  };
+}
+
+function isAttendance(value: unknown): value is Attendance {
+  return value === "yes" || value === "no" || value === "maybe";
+}
+
+function isWeddingSide(value: unknown): value is WeddingSide {
+  return value === "bride" || value === "groom" || value === "both";
+}
+
+function normalizeRsvps(value: unknown): RSVPEntry[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((item) => {
+    const entry = asRecord(item);
+    if (
+      !entry ||
+      typeof entry.id !== "string" ||
+      typeof entry.name !== "string" ||
+      !isWeddingSide(entry.side) ||
+      !isAttendance(entry.attendance) ||
+      typeof entry.createdAt !== "string"
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: entry.id,
+        name: entry.name,
+        side: entry.side,
+        message: stringOr(entry.message, ""),
+        attendance: entry.attendance,
+        createdAt: entry.createdAt,
+        guestSlug: typeof entry.guestSlug === "string" ? entry.guestSlug : undefined,
+        phone: typeof entry.phone === "string" ? entry.phone : undefined,
+        attireColor: typeof entry.attireColor === "string" ? entry.attireColor : undefined,
+      },
+    ];
+  });
+}
+
+function readStoredJson(key: string): unknown {
+  try {
+    const serialized = window.localStorage.getItem(key);
+    return serialized === null ? undefined : JSON.parse(serialized);
+  } catch {
+    return undefined;
+  }
+}
+
+function persistJson(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be disabled by the browser.
+    // State remains usable for the current session even when persistence fails.
+  }
+}
+
+function invitationForStorage(invitation: InvitationSettings) {
+  const {
+    heroImage: _heroImage,
+    coupleImage: _coupleImage,
+    thankYouImage: _thankYouImage,
+    gallery: _gallery,
+    giftDetails,
+    ...content
+  } = invitation;
+  const { qrImage: _qrImage, ...giftContent } = giftDetails;
+  return { ...content, giftDetails: giftContent };
+}
+
+function mergeStoredContentWithImages(
+  stored: InvitationSettings,
+  current: InvitationSettings,
+): InvitationSettings {
+  return {
+    ...stored,
+    heroImage: current.heroImage,
+    coupleImage: current.coupleImage,
+    thankYouImage: current.thankYouImage,
+    gallery: current.gallery,
+    giftDetails: {
+      ...stored.giftDetails,
+      qrImage: current.giftDetails.qrImage,
+    },
+  };
+}
+
+function responseError(payload: unknown, fallback: string): string {
+  const body = asRecord(payload);
+  return body && typeof body.error === "string" ? body.error : fallback;
+}
+
+function parseImageLibrary(value: unknown): Pick<
+  InvitationSettings,
+  "heroImage" | "coupleImage" | "thankYouImage" | "gallery"
+> & { qrImage: string } {
+  const body = asRecord(value);
+  if (!body) throw new Error("Dữ liệu thư mục ảnh không hợp lệ.");
+  const heroImage = stringOr(body.heroImage, "").trim();
+  const coupleImage = stringOr(body.coupleImage, "").trim();
+  const thankYouImage = stringOr(body.thankYouImage, "").trim();
+  const gallery = normalizeGallery(body.gallery);
+  if (!heroImage || !coupleImage || !thankYouImage) {
+    throw new Error("Thư mục ảnh chưa có dữ liệu hợp lệ.");
+  }
+
+  return {
+    heroImage,
+    coupleImage,
+    thankYouImage,
+    gallery,
+    qrImage: stringOr(body.qrImage, ""),
+  };
+}
+
+function parseLoveVideos(value: unknown): LoveVideo[] {
+  const body = asRecord(value);
+  if (!body || !Array.isArray(body.videos)) {
+    throw new Error("Dữ liệu thư mục video không hợp lệ.");
+  }
+
+  return body.videos.flatMap((item, index) => {
+    const video = asRecord(item);
+    const src = stringOr(video?.src, "").trim();
+    if (!video || !src) return [];
+    return [{
+      id: stringOr(video.id, `love-video-${index + 1}`),
+      src,
+      title: stringOr(video.title, `Hành trình tình yêu ${index + 1}`),
+    }];
+  });
+}
+
+export function InvitationProvider({ children }: InvitationProviderProps) {
+  const [invitation, setInvitation] = useState<InvitationSettings>(cloneDefaultInvitation);
+  const [loveVideos, setLoveVideos] = useState<LoveVideo[]>([]);
+  const [rsvps, setRsvps] = useState<RSVPEntry[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  const refreshImages = useCallback(async () => {
+    const response = await fetch(`/api/images?time=${Date.now()}`, { cache: "no-store" });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      throw new Error(responseError(payload, "Không thể đọc thư mục ảnh cưới."));
+    }
+    const images = parseImageLibrary(payload);
+    setInvitation((current) => ({
+      ...current,
+      heroImage: images.heroImage,
+      coupleImage: images.coupleImage,
+      thankYouImage: images.thankYouImage,
+      gallery: images.gallery,
+      giftDetails: { ...current.giftDetails, qrImage: images.qrImage },
+    }));
+  }, []);
+
+  const refreshLoveVideos = useCallback(async () => {
+    const response = await fetch(`/api/love-videos?time=${Date.now()}`, { cache: "no-store" });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      throw new Error(responseError(payload, "Không thể đọc thư mục video hành trình tình yêu."));
+    }
+    setLoveVideos(parseLoveVideos(payload));
+  }, []);
+
+  const refreshRsvps = useCallback(async () => {
+    const response = await fetch(`/api/rsvps?time=${Date.now()}`, { cache: "no-store" });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      throw new Error(responseError(payload, "Không thể đọc danh sách khách."));
+    }
+    const body = asRecord(payload);
+    setRsvps(normalizeRsvps(body?.rsvps));
+  }, []);
+
+  useEffect(() => {
+    setInvitation(normalizeInvitation(readStoredJson(INVITATION_STORAGE_KEY)));
+    setIsHydrated(true);
+    void refreshImages().catch(() => {
+      // Keep the built-in fallback images if the folder cannot be read.
+    });
+    void refreshLoveVideos().catch(() => {
+      // Hide the love journey section when the video folder cannot be read.
+    });
+  }, [refreshImages, refreshLoveVideos]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    persistJson(INVITATION_STORAGE_KEY, invitationForStorage(invitation));
+  }, [invitation, isHydrated]);
+
+  useEffect(() => {
+    function syncOtherTabs(event: StorageEvent) {
+      if (event.storageArea !== window.localStorage) return;
+
+      if (event.key === INVITATION_STORAGE_KEY) {
+        try {
+          const stored = normalizeInvitation(
+            event.newValue === null ? undefined : JSON.parse(event.newValue),
+          );
+          setInvitation((current) => mergeStoredContentWithImages(stored, current));
+        } catch {
+          // Ignore a malformed write from another tab.
+        }
+      }
+
+      if (event.key === null) {
+        setInvitation((current) => mergeStoredContentWithImages(cloneDefaultInvitation(), current));
+        void refreshImages().catch(() => undefined);
+      }
+    }
+
+    window.addEventListener("storage", syncOtherTabs);
+    return () => window.removeEventListener("storage", syncOtherTabs);
+  }, [refreshImages]);
+
+  const addRsvp = useCallback(async (input: RSVPInput): Promise<RSVPEntry> => {
+    const response = await fetch("/api/rsvps", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      throw new Error(responseError(payload, "Không thể lưu phản hồi lúc này."));
+    }
+    const body = asRecord(payload);
+    const entries = normalizeRsvps(body?.rsvp ? [body.rsvp] : []);
+    const entry = entries[0];
+    if (!entry) throw new Error("Máy chủ trả về phản hồi không hợp lệ.");
+    setRsvps((current) => [entry, ...current]);
+    return entry;
+  }, []);
+
+  const removeRsvp = useCallback(async (id: string): Promise<void> => {
+    const response = await fetch(`/api/rsvps?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      throw new Error(responseError(payload, "Không thể xóa phản hồi lúc này."));
+    }
+    setRsvps((current) => current.filter((entry) => entry.id !== id));
+  }, []);
+
+  const resetInvitation = useCallback(() => {
+    setInvitation((current) => ({
+      ...cloneDefaultInvitation(),
+      heroImage: current.heroImage,
+      coupleImage: current.coupleImage,
+      thankYouImage: current.thankYouImage,
+      gallery: current.gallery,
+      giftDetails: {
+        ...cloneDefaultInvitation().giftDetails,
+        qrImage: current.giftDetails.qrImage,
+      },
+    }));
+  }, []);
+
+  const contextValue = useMemo<InvitationContextValue>(
+    () => ({
+      invitation,
+      setInvitation,
+      loveVideos,
+      rsvps,
+      addRsvp,
+      removeRsvp,
+      refreshRsvps,
+      refreshImages,
+      refreshLoveVideos,
+      resetInvitation,
+      isHydrated,
+    }),
+    [
+      invitation,
+      loveVideos,
+      rsvps,
+      addRsvp,
+      removeRsvp,
+      refreshRsvps,
+      refreshImages,
+      refreshLoveVideos,
+      resetInvitation,
+      isHydrated,
+    ],
+  );
+
+  return <InvitationContext.Provider value={contextValue}>{children}</InvitationContext.Provider>;
+}
+
+export function useInvitation(): InvitationContextValue {
+  const context = useContext(InvitationContext);
+  if (!context) {
+    throw new Error("useInvitation must be used within an InvitationProvider");
+  }
+  return context;
+}
+
+export default InvitationProvider;
