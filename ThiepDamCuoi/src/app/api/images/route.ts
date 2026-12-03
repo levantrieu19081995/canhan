@@ -10,7 +10,7 @@ const SUPPORTED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif",
 
 const FRAME_FILES = {
   heroImage: "couple-hero-main.jpg",
-  coupleImage: "couple-garden.png",
+  coupleImage: "couple-announcement.jpg",
   thankYouImage: "couple-window.png",
 } as const;
 

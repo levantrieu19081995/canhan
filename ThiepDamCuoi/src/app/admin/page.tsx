@@ -1157,7 +1157,7 @@ export default function AdminPage() {
                     <strong>Nguồn ảnh đang sử dụng</strong>
                     <div>
                       <span><code>couple-hero.png</code> ảnh bìa</span>
-                      <span><code>couple-garden.png</code> ảnh cặp đôi</span>
+                      <span><code>couple-announcement.jpg</code> ảnh cặp đôi</span>
                       <span><code>couple-window.png</code> ảnh cảm ơn</span>
                       <span><code>anh-cuoi/*</code> toàn bộ ảnh album</span>
                       <span><code>hanh-trinh-tinh-yeu/*</code> video tình yêu</span>
@@ -1204,7 +1204,7 @@ export default function AdminPage() {
                             {field === "heroImage"
                               ? "couple-hero.png"
                               : field === "coupleImage"
-                                ? "couple-garden.png"
+                                ? "couple-announcement.jpg"
                                 : "couple-window.png"}
                           </code>
                         </div>

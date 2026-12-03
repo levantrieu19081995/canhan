@@ -169,7 +169,7 @@ export const defaultInvitation: InvitationSettings = {
     ],
   },
   heroImage: "/images/couple-hero-main.jpg",
-  coupleImage: "/images/couple-garden.png",
+  coupleImage: "/images/couple-announcement.jpg",
   thankYouImage: "/images/couple-window.png",
   gallery: [],
   primaryColor: "#7b1822",
