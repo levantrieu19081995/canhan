@@ -31,6 +31,8 @@ type GatePhase = "closed" | "opening" | "open";
 
 const OPENING_DURATION_MS = 1680;
 const PREVIEW_HOLD_MS = 420;
+const SHOW_DRESS_CODE_SECTION = false;
+const SHOW_RSVP_SECTION = false;
 
 function getOpeningTiming() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -648,7 +650,7 @@ export function WeddingInvitation({
           </section>
         ) : null}
 
-        {invitation.dressCode.enabled ? (
+        {SHOW_DRESS_CODE_SECTION && invitation.dressCode.enabled ? (
           <section className="dress-code-section invitation-section">
             <div className="section-heading light" data-invite-reveal="sequence">
               <p data-reveal-item="up">Dress code</p>
@@ -706,6 +708,7 @@ export function WeddingInvitation({
           </div>
         </section>
 
+        {SHOW_RSVP_SECTION ? (
         <section className="rsvp-section invitation-section" id="rsvp">
           <div className="section-heading light" data-invite-reveal="sequence">
             <p data-reveal-item="up">Xác nhận tham dự</p>
@@ -792,6 +795,7 @@ export function WeddingInvitation({
             </span>
           </form>
         </section>
+        ) : null}
 
         {invitation.giftDetails.enabled && (
           <section className="gift-section invitation-section" data-invite-reveal="up">
