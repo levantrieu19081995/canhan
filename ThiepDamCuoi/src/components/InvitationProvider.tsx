@@ -48,7 +48,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
-const INVITATION_STORAGE_VERSION = 7;
+const INVITATION_STORAGE_VERSION = 8;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -76,6 +76,9 @@ const PREVIOUS_DEFAULT_WEDDING_TIME = "10:30";
 const PREVIOUS_DEFAULT_VENUE_NAME = "Khách sạn Ninh Kiều Riverside";
 const PREVIOUS_DEFAULT_VENUE_ADDRESS =
   "Số 02 đường Hai Bà Trưng, phường Tân An, quận Ninh Kiều, thành phố Cần Thơ";
+const PREVIOUS_GROOM_SITE_VENUE_NAME = "Nhà Hàng Vạn Phát Riverside";
+const PREVIOUS_GROOM_SITE_VENUE_ADDRESS =
+  "02 Nguyễn Văn Cừ (Cồn Khương), phường Cái Khế, TP. Cần Thơ, sảnh 6, lầu 1";
 const PREVIOUS_DEFAULT_SCHEDULE: WeddingScheduleItem[] = [
   {
     id: "welcome",
@@ -325,6 +328,11 @@ function normalizeInvitation(
     site === GROOM_INVITATION_SITE &&
     storedVenueName === defaultInvitation.venueName &&
     storedVenueAddress === defaultInvitation.venueAddress;
+  const shouldCorrectGroomSiteVenue =
+    storedVersion < 8 &&
+    site === GROOM_INVITATION_SITE &&
+    storedVenueName === PREVIOUS_GROOM_SITE_VENUE_NAME &&
+    storedVenueAddress === PREVIOUS_GROOM_SITE_VENUE_ADDRESS;
   const storedGroomFamily = normalizeFamily(source.groomFamily, fallback.groomFamily);
   const storedBrideFamily = normalizeFamily(source.brideFamily, fallback.brideFamily);
   const storedInvitationText = stringOr(source.invitationText, fallback.invitationText);
@@ -378,19 +386,22 @@ function normalizeInvitation(
     venueName:
       isLegacyDefaultVenue ||
       (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
-      shouldMigrateGroomSiteVenue
+      shouldMigrateGroomSiteVenue ||
+      shouldCorrectGroomSiteVenue
         ? fallback.venueName
         : storedVenueName,
     venueAddress:
       isLegacyDefaultVenue ||
       (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
-      shouldMigrateGroomSiteVenue
+      shouldMigrateGroomSiteVenue ||
+      shouldCorrectGroomSiteVenue
         ? fallback.venueAddress
         : storedVenueAddress,
     mapUrl:
       isLegacyDefaultVenue ||
       (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
-      shouldMigrateGroomSiteVenue
+      shouldMigrateGroomSiteVenue ||
+      shouldCorrectGroomSiteVenue
         ? fallback.mapUrl
         : stringOr(source.mapUrl, fallback.mapUrl),
     schedule:
