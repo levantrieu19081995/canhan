@@ -117,7 +117,7 @@ export const defaultInvitation: InvitationSettings = {
   brideName: "Lê Thị Thu Thảo",
   brideShortName: "Thu Thảo",
   groomFamily: {
-    fatherName: "Ông Vũ Xuân Thất",
+    fatherName: "Ông Vũ Xuân Thát",
     motherName: "Bà Nguyễn Kim Hoa",
     address: "U7 Nguyễn Ngọc Trai, phường Ninh Kiều, TP. Cần Thơ",
   },
