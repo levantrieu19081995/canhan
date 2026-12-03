@@ -2,6 +2,11 @@ export type Attendance = "yes" | "no" | "maybe";
 
 export type WeddingSide = "bride" | "groom" | "both";
 
+export type InvitationSite = "thuthao-with-xuantu" | "xuantu-with-thuthao";
+
+export const BRIDE_INVITATION_SITE: InvitationSite = "thuthao-with-xuantu";
+export const GROOM_INVITATION_SITE: InvitationSite = "xuantu-with-thuthao";
+
 export interface FamilyDetails {
   fatherName: string;
   motherName: string;
@@ -181,6 +186,23 @@ export const defaultInvitation: InvitationSettings = {
     qrImage: "",
   },
 };
+
+export function getInvitationSiteFromHostname(hostname: string): InvitationSite {
+  const normalizedHostname = hostname.trim().toLowerCase().split(":")[0];
+  return normalizedHostname === "xuantuthuthao.lvtrieu.com"
+    ? GROOM_INVITATION_SITE
+    : BRIDE_INVITATION_SITE;
+}
+
+export function getDefaultInvitation(site: InvitationSite): InvitationSettings {
+  if (site !== GROOM_INVITATION_SITE) return defaultInvitation;
+
+  return {
+    ...defaultInvitation,
+    weddingDate: "2026-12-20",
+    lunarDate: "12 tháng 11 năm Bính Ngọ",
+  };
+}
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 

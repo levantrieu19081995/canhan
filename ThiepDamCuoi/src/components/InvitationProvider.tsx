@@ -13,7 +13,9 @@ import {
 } from "react";
 
 import {
+  BRIDE_INVITATION_SITE,
   defaultInvitation,
+  GROOM_INVITATION_SITE,
   normalizeLunarDate,
   type Attendance,
   type DressCodeColor,
@@ -22,6 +24,7 @@ import {
   type GalleryImage,
   type GiftDetails,
   type InvitationSettings,
+  type InvitationSite,
   type LoveVideo,
   type RSVPEntry,
   type RSVPInput,
@@ -45,7 +48,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
-const INVITATION_STORAGE_VERSION = 5;
+const INVITATION_STORAGE_VERSION = 6;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -116,6 +119,8 @@ export interface InvitationContextValue {
 
 interface InvitationProviderProps {
   children: ReactNode;
+  site?: InvitationSite;
+  initialInvitation?: InvitationSettings;
 }
 
 const InvitationContext = createContext<InvitationContextValue | undefined>(undefined);
@@ -164,9 +169,12 @@ function normalizeGift(value: unknown, fallback: GiftDetails): GiftDetails {
   };
 }
 
-function normalizeGallery(value: unknown): GalleryImage[] {
+function normalizeGallery(
+  value: unknown,
+  fallback: GalleryImage[] = defaultInvitation.gallery,
+): GalleryImage[] {
   if (!Array.isArray(value)) {
-    return defaultInvitation.gallery.map((image) => ({ ...image }));
+    return fallback.map((image) => ({ ...image }));
   }
 
   return value.flatMap((item, index) => {
@@ -186,9 +194,12 @@ function normalizeGallery(value: unknown): GalleryImage[] {
   });
 }
 
-function normalizeSchedule(value: unknown): WeddingScheduleItem[] {
+function normalizeSchedule(
+  value: unknown,
+  fallback: WeddingScheduleItem[] = defaultInvitation.schedule,
+): WeddingScheduleItem[] {
   if (!Array.isArray(value)) {
-    return defaultInvitation.schedule.map((item) => ({ ...item }));
+    return fallback.map((item) => ({ ...item }));
   }
 
   return value.flatMap((item, index) => {
@@ -219,9 +230,12 @@ function schedulesMatch(
   });
 }
 
-function normalizeDressColors(value: unknown): DressCodeColor[] {
+function normalizeDressColors(
+  value: unknown,
+  fallback: DressCodeColor[] = defaultInvitation.dressCode.colors,
+): DressCodeColor[] {
   if (!Array.isArray(value)) {
-    return defaultInvitation.dressCode.colors.map((color) => ({ ...color }));
+    return fallback.map((color) => ({ ...color }));
   }
 
   return value.flatMap((item, index) => {
@@ -249,29 +263,32 @@ function normalizeDressCode(value: unknown, fallback: DressCodeDetails): DressCo
     enabled: booleanOr(dressCode.enabled, fallback.enabled),
     title: stringOr(dressCode.title, fallback.title),
     description: stringOr(dressCode.description, fallback.description),
-    colors: normalizeDressColors(dressCode.colors),
+    colors: normalizeDressColors(dressCode.colors, fallback.colors),
   };
 }
 
-function cloneDefaultInvitation(): InvitationSettings {
+function cloneInvitation(source: InvitationSettings = defaultInvitation): InvitationSettings {
   return {
-    ...defaultInvitation,
-    groomFamily: { ...defaultInvitation.groomFamily },
-    brideFamily: { ...defaultInvitation.brideFamily },
-    giftDetails: { ...defaultInvitation.giftDetails },
-    gallery: defaultInvitation.gallery.map((image) => ({ ...image })),
-    schedule: defaultInvitation.schedule.map((item) => ({ ...item })),
+    ...source,
+    groomFamily: { ...source.groomFamily },
+    brideFamily: { ...source.brideFamily },
+    giftDetails: { ...source.giftDetails },
+    gallery: source.gallery.map((image) => ({ ...image })),
+    schedule: source.schedule.map((item) => ({ ...item })),
     dressCode: {
-      ...defaultInvitation.dressCode,
-      colors: defaultInvitation.dressCode.colors.map((color) => ({ ...color })),
+      ...source.dressCode,
+      colors: source.dressCode.colors.map((color) => ({ ...color })),
     },
   };
 }
 
-function normalizeInvitation(value: unknown): InvitationSettings {
+function normalizeInvitation(
+  value: unknown,
+  fallback: InvitationSettings = defaultInvitation,
+  site: InvitationSite = BRIDE_INVITATION_SITE,
+): InvitationSettings {
   const source = asRecord(value);
-  const fallback = defaultInvitation;
-  if (!source) return cloneDefaultInvitation();
+  if (!source) return cloneInvitation(fallback);
 
   const storedWeddingDate = stringOr(source.weddingDate, fallback.weddingDate);
   const storedLunarDate = normalizeLunarDate(stringOr(source.lunarDate, fallback.lunarDate));
@@ -297,11 +314,16 @@ function normalizeInvitation(value: unknown): InvitationSettings {
   const shouldMigratePrintedInvitation = storedVersion < 3;
   const shouldMigrateFamilyDetails = storedVersion < 4;
   const shouldMigrateGroomFatherName = storedVersion < 5;
+  const shouldMigrateGroomSiteDate =
+    storedVersion < 6 &&
+    site === GROOM_INVITATION_SITE &&
+    storedWeddingDate === defaultInvitation.weddingDate &&
+    storedLunarDate === defaultInvitation.lunarDate;
   const storedGroomFamily = normalizeFamily(source.groomFamily, fallback.groomFamily);
   const storedBrideFamily = normalizeFamily(source.brideFamily, fallback.brideFamily);
   const storedInvitationText = stringOr(source.invitationText, fallback.invitationText);
   const storedWeddingTime = stringOr(source.weddingTime, fallback.weddingTime);
-  const storedSchedule = normalizeSchedule(source.schedule);
+  const storedSchedule = normalizeSchedule(source.schedule, fallback.schedule);
   const isPreviousDefaultVenue =
     storedVenueName === PREVIOUS_DEFAULT_VENUE_NAME &&
     storedVenueAddress === PREVIOUS_DEFAULT_VENUE_ADDRESS;
@@ -335,12 +357,18 @@ function normalizeInvitation(value: unknown): InvitationSettings {
       shouldMigratePrintedInvitation && storedInvitationText === PREVIOUS_DEFAULT_INVITATION_TEXT
         ? fallback.invitationText
         : storedInvitationText,
-    weddingDate: isLegacyDefaultDate ? fallback.weddingDate : storedWeddingDate,
+    weddingDate:
+      isLegacyDefaultDate || shouldMigrateGroomSiteDate
+        ? fallback.weddingDate
+        : storedWeddingDate,
     weddingTime:
       shouldMigratePrintedInvitation && storedWeddingTime === PREVIOUS_DEFAULT_WEDDING_TIME
         ? fallback.weddingTime
         : storedWeddingTime,
-    lunarDate: isLegacyDefaultDate ? fallback.lunarDate : storedLunarDate,
+    lunarDate:
+      isLegacyDefaultDate || shouldMigrateGroomSiteDate
+        ? fallback.lunarDate
+        : storedLunarDate,
     venueName:
       isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
         ? fallback.venueName
@@ -509,8 +537,18 @@ function parseLoveVideos(value: unknown): LoveVideo[] {
   });
 }
 
-export function InvitationProvider({ children }: InvitationProviderProps) {
-  const [invitation, setInvitation] = useState<InvitationSettings>(cloneDefaultInvitation);
+export function InvitationProvider({
+  children,
+  site = BRIDE_INVITATION_SITE,
+  initialInvitation = defaultInvitation,
+}: InvitationProviderProps) {
+  const siteDefaultInvitation = useMemo(
+    () => cloneInvitation(initialInvitation),
+    [initialInvitation],
+  );
+  const [invitation, setInvitation] = useState<InvitationSettings>(() =>
+    cloneInvitation(initialInvitation),
+  );
   const [loveVideos, setLoveVideos] = useState<LoveVideo[]>([]);
   const [rsvps, setRsvps] = useState<RSVPEntry[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -552,7 +590,13 @@ export function InvitationProvider({ children }: InvitationProviderProps) {
   }, []);
 
   useEffect(() => {
-    setInvitation(normalizeInvitation(readStoredJson(INVITATION_STORAGE_KEY)));
+    setInvitation(
+      normalizeInvitation(
+        readStoredJson(INVITATION_STORAGE_KEY),
+        siteDefaultInvitation,
+        site,
+      ),
+    );
     setIsHydrated(true);
     void refreshImages().catch(() => {
       // Keep the built-in fallback images if the folder cannot be read.
@@ -560,7 +604,7 @@ export function InvitationProvider({ children }: InvitationProviderProps) {
     void refreshLoveVideos().catch(() => {
       // Hide the love journey section when the video folder cannot be read.
     });
-  }, [refreshImages, refreshLoveVideos]);
+  }, [refreshImages, refreshLoveVideos, site, siteDefaultInvitation]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -575,6 +619,8 @@ export function InvitationProvider({ children }: InvitationProviderProps) {
         try {
           const stored = normalizeInvitation(
             event.newValue === null ? undefined : JSON.parse(event.newValue),
+            siteDefaultInvitation,
+            site,
           );
           setInvitation((current) => mergeStoredContentWithImages(stored, current));
         } catch {
@@ -583,14 +629,16 @@ export function InvitationProvider({ children }: InvitationProviderProps) {
       }
 
       if (event.key === null) {
-        setInvitation((current) => mergeStoredContentWithImages(cloneDefaultInvitation(), current));
+        setInvitation((current) =>
+          mergeStoredContentWithImages(cloneInvitation(siteDefaultInvitation), current),
+        );
         void refreshImages().catch(() => undefined);
       }
     }
 
     window.addEventListener("storage", syncOtherTabs);
     return () => window.removeEventListener("storage", syncOtherTabs);
-  }, [refreshImages]);
+  }, [refreshImages, site, siteDefaultInvitation]);
 
   const addRsvp = useCallback(async (input: RSVPInput): Promise<RSVPEntry> => {
     const response = await fetch("/api/rsvps", {
@@ -621,17 +669,17 @@ export function InvitationProvider({ children }: InvitationProviderProps) {
 
   const resetInvitation = useCallback(() => {
     setInvitation((current) => ({
-      ...cloneDefaultInvitation(),
+      ...cloneInvitation(siteDefaultInvitation),
       heroImage: current.heroImage,
       coupleImage: current.coupleImage,
       thankYouImage: current.thankYouImage,
       gallery: current.gallery,
       giftDetails: {
-        ...cloneDefaultInvitation().giftDetails,
+        ...cloneInvitation(siteDefaultInvitation).giftDetails,
         qrImage: current.giftDetails.qrImage,
       },
     }));
-  }, []);
+  }, [siteDefaultInvitation]);
 
   const contextValue = useMemo<InvitationContextValue>(
     () => ({

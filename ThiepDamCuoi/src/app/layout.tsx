@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Dancing_Script, Playfair_Display } from "next/font/google";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { InvitationProvider } from "@/components/InvitationProvider";
+import { getDefaultInvitation, getInvitationSiteFromHostname } from "@/lib/invitation";
 import "./globals.css";
 
 const sansFont = Be_Vietnam_Pro({
@@ -38,14 +40,20 @@ export const viewport: Viewport = {
   themeColor: "#831b2e",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const hostname = (await headers()).get("host") ?? "";
+  const site = getInvitationSiteFromHostname(hostname);
+  const initialInvitation = getDefaultInvitation(site);
+
   return (
     <html
       lang="vi"
       className={`${sansFont.variable} ${serifFont.variable} ${scriptFont.variable}`}
     >
       <body>
-        <InvitationProvider>{children}</InvitationProvider>
+        <InvitationProvider site={site} initialInvitation={initialInvitation}>
+          {children}
+        </InvitationProvider>
       </body>
     </html>
   );
