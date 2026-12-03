@@ -112,19 +112,19 @@ export interface CalendarDay {
 }
 
 export const defaultInvitation: InvitationSettings = {
-  groomName: "Võ Xuân Tú",
+  groomName: "Vũ Xuân Tú",
   groomShortName: "Xuân Tú",
   brideName: "Lê Thị Thu Thảo",
   brideShortName: "Thu Thảo",
   groomFamily: {
-    fatherName: "Ông Nguyễn Văn Minh",
-    motherName: "Bà Lê Thị Thanh",
-    address: "TP. Hồ Chí Minh",
+    fatherName: "Ông Vũ Xuân Thất",
+    motherName: "Bà Nguyễn Kim Hoa",
+    address: "U7 Nguyễn Ngọc Trai, phường Ninh Kiều, TP. Cần Thơ",
   },
   brideFamily: {
-    fatherName: "Ông Trần Văn An",
-    motherName: "Bà Phạm Thị Hương",
-    address: "TP. Hồ Chí Minh",
+    fatherName: "Ông Lê Văn Nguyên",
+    motherName: "Bà Lê Thị Hiền",
+    address: "151/54 Trần Hoàng Na, phường Tân An, TP. Cần Thơ",
   },
   invitationText:
     "Trân trọng kính mời bạn đến dự buổi tiệc chung vui cùng gia đình chúng tôi.",

@@ -45,7 +45,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
-const INVITATION_STORAGE_VERSION = 3;
+const INVITATION_STORAGE_VERSION = 4;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -55,6 +55,17 @@ const LEGACY_DEFAULT_BRIDE_SHORT_NAME = "Ngọc Anh";
 const LEGACY_DEFAULT_VENUE_NAME = "The Adora Center";
 const LEGACY_DEFAULT_VENUE_ADDRESS =
   "431 Hoàng Văn Thụ, Phường 4, Quận Tân Bình, TP. Hồ Chí Minh";
+const PREVIOUS_DEFAULT_GROOM_NAME = "Võ Xuân Tú";
+const PREVIOUS_DEFAULT_GROOM_FAMILY: FamilyDetails = {
+  fatherName: "Ông Nguyễn Văn Minh",
+  motherName: "Bà Lê Thị Thanh",
+  address: "TP. Hồ Chí Minh",
+};
+const PREVIOUS_DEFAULT_BRIDE_FAMILY: FamilyDetails = {
+  fatherName: "Ông Trần Văn An",
+  motherName: "Bà Phạm Thị Hương",
+  address: "TP. Hồ Chí Minh",
+};
 const PREVIOUS_DEFAULT_INVITATION_TEXT =
   "Trân trọng kính mời bạn đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi.";
 const PREVIOUS_DEFAULT_WEDDING_TIME = "10:30";
@@ -131,6 +142,12 @@ function normalizeFamily(value: unknown, fallback: FamilyDetails): FamilyDetails
     motherName: stringOr(family.motherName, fallback.motherName),
     address: stringOr(family.address, fallback.address),
   };
+}
+
+function familiesMatch(first: FamilyDetails, second: FamilyDetails): boolean {
+  return first.fatherName === second.fatherName &&
+    first.motherName === second.motherName &&
+    first.address === second.address;
 }
 
 function normalizeGift(value: unknown, fallback: GiftDetails): GiftDetails {
@@ -277,6 +294,9 @@ function normalizeInvitation(value: unknown): InvitationSettings {
   const storedVersion =
     typeof source.storageVersion === "number" ? source.storageVersion : 0;
   const shouldMigratePrintedInvitation = storedVersion < 3;
+  const shouldMigrateFamilyDetails = storedVersion < 4;
+  const storedGroomFamily = normalizeFamily(source.groomFamily, fallback.groomFamily);
+  const storedBrideFamily = normalizeFamily(source.brideFamily, fallback.brideFamily);
   const storedInvitationText = stringOr(source.invitationText, fallback.invitationText);
   const storedWeddingTime = stringOr(source.weddingTime, fallback.weddingTime);
   const storedSchedule = normalizeSchedule(source.schedule);
@@ -288,12 +308,24 @@ function normalizeInvitation(value: unknown): InvitationSettings {
     storedVersion < 2 && !storedMusicUrl.trim();
 
   return {
-    groomName: isLegacyDefaultCouple ? fallback.groomName : storedGroomName,
+    groomName:
+      isLegacyDefaultCouple ||
+      (shouldMigrateFamilyDetails && storedGroomName === PREVIOUS_DEFAULT_GROOM_NAME)
+        ? fallback.groomName
+        : storedGroomName,
     groomShortName: isLegacyDefaultCouple ? fallback.groomShortName : storedGroomShortName,
     brideName: isLegacyDefaultCouple ? fallback.brideName : storedBrideName,
     brideShortName: isLegacyDefaultCouple ? fallback.brideShortName : storedBrideShortName,
-    groomFamily: normalizeFamily(source.groomFamily, fallback.groomFamily),
-    brideFamily: normalizeFamily(source.brideFamily, fallback.brideFamily),
+    groomFamily:
+      shouldMigrateFamilyDetails &&
+      familiesMatch(storedGroomFamily, PREVIOUS_DEFAULT_GROOM_FAMILY)
+        ? { ...fallback.groomFamily }
+        : storedGroomFamily,
+    brideFamily:
+      shouldMigrateFamilyDetails &&
+      familiesMatch(storedBrideFamily, PREVIOUS_DEFAULT_BRIDE_FAMILY)
+        ? { ...fallback.brideFamily }
+        : storedBrideFamily,
     invitationText:
       shouldMigratePrintedInvitation && storedInvitationText === PREVIOUS_DEFAULT_INVITATION_TEXT
         ? fallback.invitationText
