@@ -202,6 +202,11 @@ export function getDefaultInvitation(site: InvitationSite): InvitationSettings {
     ...defaultInvitation,
     weddingDate: "2026-12-20",
     lunarDate: "12 tháng 11 năm Bính Ngọ",
+    venueName: "Nhà Hàng Vạn Phát Riverside",
+    venueAddress:
+      "02 Nguyễn Văn Cừ (Cồn Khương), phường Cái Khế, TP. Cần Thơ, sảnh 6, lầu 1",
+    mapUrl:
+      "https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+H%C3%A0ng+V%E1%BA%A1n+Ph%C3%A1t+Riverside%2C+02+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB%2C+C%E1%BA%A7n+Th%C6%A1",
   };
 }
 

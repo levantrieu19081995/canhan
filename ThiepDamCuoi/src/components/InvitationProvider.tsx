@@ -48,7 +48,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
-const INVITATION_STORAGE_VERSION = 6;
+const INVITATION_STORAGE_VERSION = 7;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -320,6 +320,11 @@ function normalizeInvitation(
     site === GROOM_INVITATION_SITE &&
     storedWeddingDate === defaultInvitation.weddingDate &&
     storedLunarDate === defaultInvitation.lunarDate;
+  const shouldMigrateGroomSiteVenue =
+    storedVersion < 7 &&
+    site === GROOM_INVITATION_SITE &&
+    storedVenueName === defaultInvitation.venueName &&
+    storedVenueAddress === defaultInvitation.venueAddress;
   const storedGroomFamily = normalizeFamily(source.groomFamily, fallback.groomFamily);
   const storedBrideFamily = normalizeFamily(source.brideFamily, fallback.brideFamily);
   const storedInvitationText = stringOr(source.invitationText, fallback.invitationText);
@@ -371,15 +376,21 @@ function normalizeInvitation(
         ? fallback.lunarDate
         : storedLunarDate,
     venueName:
-      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+      isLegacyDefaultVenue ||
+      (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
+      shouldMigrateGroomSiteVenue
         ? fallback.venueName
         : storedVenueName,
     venueAddress:
-      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+      isLegacyDefaultVenue ||
+      (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
+      shouldMigrateGroomSiteVenue
         ? fallback.venueAddress
         : storedVenueAddress,
     mapUrl:
-      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+      isLegacyDefaultVenue ||
+      (shouldMigratePrintedInvitation && isPreviousDefaultVenue) ||
+      shouldMigrateGroomSiteVenue
         ? fallback.mapUrl
         : stringOr(source.mapUrl, fallback.mapUrl),
     schedule:
