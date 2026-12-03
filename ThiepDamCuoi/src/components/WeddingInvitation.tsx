@@ -709,35 +709,6 @@ export function WeddingInvitation({
           </div>
         </section>
 
-        {site === GROOM_INVITATION_SITE ? (
-          <section className="groom-gift-qr-section invitation-section">
-            <div className="section-heading" data-invite-reveal="sequence">
-              <p data-reveal-item="up">Wedding gift</p>
-              <h2 className="reveal-step-1" data-reveal-item="up">Gửi chút yêu thương</h2>
-              <span className="reveal-step-2" data-reveal-item="up">
-                Sự hiện diện của bạn là niềm vui lớn nhất. Nếu muốn gửi quà mừng, bạn có thể quét mã QR bên dưới.
-              </span>
-              {flourish()}
-            </div>
-            <div className="groom-gift-qr-card" data-invite-reveal="zoom">
-              <div className="groom-gift-qr-frame">
-                <img
-                  src="/qr/groom-gift-qr.png"
-                  alt="Mã QR nhận quà mừng cưới của Vũ Xuân Tú"
-                  loading="lazy"
-                />
-              </div>
-              <div className="groom-gift-qr-details">
-                <span>Thông tin nhận quà mừng</span>
-                <strong>Vũ Xuân Tú</strong>
-                <p><b>Số tài khoản</b> 9862493178</p>
-                <p><b>Chi nhánh</b> Trụ sở CN Cần Thơ</p>
-                <small>Quét mã bằng ứng dụng ngân hàng để chuyển khoản nhanh chóng.</small>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
         {SHOW_RSVP_SECTION ? (
         <section className="rsvp-section invitation-section" id="rsvp">
           <div className="section-heading light" data-invite-reveal="sequence">
@@ -864,6 +835,35 @@ export function WeddingInvitation({
             </div>
           </section>
         )}
+
+        {site === GROOM_INVITATION_SITE ? (
+          <section className="groom-gift-qr-section invitation-section">
+            <div className="section-heading" data-invite-reveal="sequence">
+              <p data-reveal-item="up">Wedding gift</p>
+              <h2 className="reveal-step-1" data-reveal-item="up">Gửi chút yêu thương</h2>
+              <span className="reveal-step-2" data-reveal-item="up">
+                Sự hiện diện của bạn là niềm vui lớn nhất. Nếu muốn gửi quà mừng, bạn có thể quét mã QR bên dưới.
+              </span>
+              {flourish()}
+            </div>
+            <div className="groom-gift-qr-card" data-invite-reveal="zoom">
+              <div className="groom-gift-qr-frame">
+                <img
+                  src="/qr/groom-gift-qr.png"
+                  alt="Mã QR nhận quà mừng cưới của Vũ Xuân Tú"
+                  loading="lazy"
+                />
+              </div>
+              <div className="groom-gift-qr-details">
+                <span>Thông tin nhận quà mừng</span>
+                <strong>Vũ Xuân Tú</strong>
+                <p><b>Số tài khoản</b> 9862493178</p>
+                <p><b>Chi nhánh</b> Trụ sở CN Cần Thơ</p>
+                <small>Quét mã bằng ứng dụng ngân hàng để chuyển khoản nhanh chóng.</small>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         <section className="final-section invitation-section">
           <img src={thankYouImage} alt={`Khoảnh khắc hạnh phúc của ${invitation.groomName} và ${invitation.brideName}`} loading="lazy" data-invite-reveal="zoom" />
