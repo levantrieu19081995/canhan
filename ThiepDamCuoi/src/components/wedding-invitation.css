@@ -625,6 +625,81 @@
   padding-top: 84px;
 }
 
+.family-announcement {
+  max-width: 430px;
+  margin: 0 auto 42px;
+  text-align: center;
+}
+
+.family-announcement-side {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--invite-wine);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+
+.family-announcement-kicker {
+  margin: 0;
+  color: var(--invite-gold);
+  font-family: var(--font-serif), serif;
+  font-size: .78rem;
+  font-style: italic;
+  letter-spacing: .04em;
+  line-height: 1.65;
+}
+
+.family-announcement-names {
+  margin: 10px 0 3px;
+  color: var(--invite-wine);
+  font-family: var(--font-script), cursive;
+  font-size: clamp(3rem, 12vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.family-announcement-heart {
+  display: block;
+  margin: 3px 0 8px;
+  color: var(--invite-gold);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.family-announcement-ceremony {
+  margin: 0;
+  color: var(--invite-wine);
+  font-family: var(--font-serif), serif;
+  font-size: 1.05rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.family-announcement-quote {
+  margin: 20px auto 12px;
+  color: var(--invite-muted);
+  font-family: var(--font-serif), serif;
+  font-size: .84rem;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.family-announcement-invitation {
+  max-width: 400px;
+  margin: 0 auto;
+  color: var(--invite-ink);
+  font-family: var(--font-serif), serif;
+  font-size: .82rem;
+  line-height: 1.75;
+}
+
+.family-announcement-invitation strong {
+  color: var(--invite-wine);
+  font-weight: 700;
+}
+
 .invitation-wording {
   max-width: 390px;
   margin: -15px auto 34px;

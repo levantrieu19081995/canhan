@@ -118,6 +118,7 @@ export function WeddingInvitation({
   guest,
 }: WeddingInvitationProps) {
   const { site, invitation, loveVideos, addRsvp, isHydrated } = useInvitation();
+  const isGroomSite = site === GROOM_INVITATION_SITE;
   const [gatePhase, setGatePhase] = useState<GatePhase>(embedded ? "open" : "closed");
   const [modal, setModal] = useState<ModalName>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -505,10 +506,24 @@ export function WeddingInvitation({
         </section>
 
         <section className="family-section invitation-section" id="our-story">
-          <div className="section-heading" data-invite-reveal="sequence">
-            <span className="tiny-seal" data-reveal-item="zoom">囍</span>
-            <p className="reveal-step-1" data-reveal-item="up">Hai gia đình trân trọng báo tin</p>
-            {flourish()}
+          <div className="family-announcement" data-invite-reveal="sequence">
+            {isGroomSite ? <span className="family-announcement-side" data-reveal-item="up">Đàng trai</span> : null}
+            <p className="family-announcement-kicker reveal-step-1" data-reveal-item="up">
+              Hai gia đình hân hoan chia sẻ tin vui
+            </p>
+            <h2 className="family-announcement-names reveal-step-2" data-reveal-item="up">
+              {isGroomSite ? "Xuân Tú & Thu Thảo" : "Thu Thảo & Xuân Tú"}
+            </h2>
+            <span className="family-announcement-heart reveal-step-3" data-reveal-item="zoom" aria-hidden="true">♡</span>
+            <h3 className="family-announcement-ceremony reveal-step-3" data-reveal-item="up">
+              {isGroomSite ? "Lễ Tân Hôn" : "Lễ Vu Quy"}
+            </h3>
+            <p className="family-announcement-quote reveal-step-4" data-reveal-item="up">
+              Hạnh phúc sẽ thêm trọn vẹn khi niềm vui được sẻ chia.
+            </p>
+            <p className="family-announcement-invitation reveal-step-4" data-reveal-item="up">
+              Trân trọng kính mời <strong>{isGroomSite ? "những người thân thương của Tú" : "những người thân thương của Thảo"}</strong> đến chung vui trong ngày trọng đại của {isGroomSite ? "Xuân Tú & Thu Thảo" : "Thu Thảo & Xuân Tú"}.
+            </p>
           </div>
           {guest ? (
             <div className="guest-invitation reveal-delay-1" data-invite-reveal="up">
@@ -516,9 +531,7 @@ export function WeddingInvitation({
               <strong>{invitedGuestName}</strong>
               <p>{guest.invitationMessage || invitation.invitationText}</p>
             </div>
-          ) : (
-            <p className="invitation-wording reveal-delay-1" data-invite-reveal="up">{invitation.invitationText}</p>
-          )}
+          ) : null}
           <div className="family-grid">
             <article data-invite-reveal="left">
               <h2>Nhà trai</h2>
@@ -533,13 +546,6 @@ export function WeddingInvitation({
               <p><strong>{invitation.brideFamily.motherName}</strong></p>
               <address>{invitation.brideFamily.address}</address>
             </article>
-          </div>
-          <div className="couple-names" data-invite-reveal="sequence">
-            <span className="role-label" data-reveal-item="up">Chú rể</span>
-            <h2 className="reveal-step-1" data-reveal-item="up">{invitation.groomName}</h2>
-            <span className="name-ampersand reveal-step-2" data-reveal-item="zoom">&amp;</span>
-            <span className="role-label reveal-step-3" data-reveal-item="up">Cô dâu</span>
-            <h2 className="reveal-step-4" data-reveal-item="up">{invitation.brideName}</h2>
           </div>
           <figure className="couple-portrait reveal-delay-1" data-invite-reveal="zoom">
             <img src={coupleImage} alt={`Chân dung ${invitation.groomName} và ${invitation.brideName}`} />
@@ -836,7 +842,7 @@ export function WeddingInvitation({
           </section>
         )}
 
-        {site === GROOM_INVITATION_SITE ? (
+        {isGroomSite ? (
           <section className="groom-gift-qr-section invitation-section">
             <div className="section-heading" data-invite-reveal="sequence">
               <p data-reveal-item="up">Wedding gift</p>
