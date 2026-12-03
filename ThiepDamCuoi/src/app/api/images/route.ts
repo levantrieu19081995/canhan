@@ -9,7 +9,7 @@ const ALBUM_PUBLIC_DIRECTORY = "/anh-cuoi";
 const SUPPORTED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]);
 
 const FRAME_FILES = {
-  heroImage: "couple-hero.png",
+  heroImage: "couple-hero-main.jpg",
   coupleImage: "couple-garden.png",
   thankYouImage: "couple-window.png",
 } as const;

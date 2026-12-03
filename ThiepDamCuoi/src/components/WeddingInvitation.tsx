@@ -158,7 +158,7 @@ export function WeddingInvitation({
   const shortDate = `${pad(parsedDate.day)} . ${pad(parsedDate.month)} . ${parsedDate.year}`;
   const lunarDate = normalizeLunarDate(invitation.lunarDate);
   const mapHref = safeExternalUrl(invitation.mapUrl, "#venue");
-  const heroImage = invitation.heroImage || "/images/couple-hero.png";
+  const heroImage = invitation.heroImage || "/images/couple-hero-main.jpg";
   const coupleImage = invitation.coupleImage || "/images/couple-garden.png";
   const thankYouImage = invitation.thankYouImage || "/images/couple-window.png";
   const gallery = invitation.gallery;

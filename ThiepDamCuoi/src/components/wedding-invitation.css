@@ -549,11 +549,12 @@
 }
 
 @keyframes hero-photo-wiggle {
-  0%, 65%, 100% { transform: translateX(0) rotate(0); }
-  14% { transform: translateX(-3px) rotate(-1.8deg); }
-  28% { transform: translateX(3px) rotate(1.5deg); }
-  42% { transform: translateX(-2px) rotate(-.9deg); }
-  54% { transform: translateX(1px) rotate(.45deg); }
+  0%, 64%, 100% { transform: translateX(0) rotate(0); }
+  12% { transform: translateX(-8px) rotate(-3.2deg); }
+  24% { transform: translateX(8px) rotate(2.9deg); }
+  36% { transform: translateX(-6px) rotate(-2.2deg); }
+  48% { transform: translateX(5px) rotate(1.6deg); }
+  58% { transform: translateX(-2px) rotate(-.7deg); }
 }
 
 .section-heading {
