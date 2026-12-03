@@ -128,6 +128,7 @@ export function WeddingInvitation({
   const [selectedLoveVideoId, setSelectedLoveVideoId] = useState("");
   const [message, setMessage] = useState("");
   const audioRef = useRef<HTMLAudioElement>(null);
+  const activeLoveVideoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const sealRef = useRef<HTMLButtonElement>(null);
@@ -181,6 +182,45 @@ export function WeddingInvitation({
       setSelectedLoveVideoId(loveVideos[0].id);
     }
   }, [loveVideos, selectedLoveVideoId]);
+
+  useEffect(() => {
+    if (!opened || !activeLoveVideo) return;
+
+    const video = activeLoveVideoRef.current;
+    if (!video) return;
+
+    const playVideo = () => {
+      void video.play().catch(() => {
+        video.muted = true;
+        void video.play().catch(() => undefined);
+      });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      playVideo();
+      return () => video.pause();
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && entry.intersectionRatio >= 0.35) {
+          playVideo();
+        } else {
+          video.pause();
+        }
+      },
+      {
+        root: embedded ? rootRef.current?.closest<HTMLElement>(".phone-screen") : null,
+        threshold: [0, 0.35],
+      },
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [activeLoveVideo, embedded, opened]);
 
   useEffect(() => {
     const colors = invitation.dressCode.colors;
@@ -513,7 +553,9 @@ export function WeddingInvitation({
             <div className="love-video-feature reveal-delay-1" data-invite-reveal="zoom">
               <video
                 key={activeLoveVideo.src}
+                ref={activeLoveVideoRef}
                 controls
+                muted
                 playsInline
                 preload="metadata"
                 aria-label={activeLoveVideo.title}
