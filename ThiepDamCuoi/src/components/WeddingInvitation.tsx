@@ -510,8 +510,14 @@ export function WeddingInvitation({
             <p className="family-announcement-kicker reveal-step-1" data-reveal-item="up">
               Hai gia đình hân hoan chia sẻ tin vui
             </p>
-            <h2 className="family-announcement-names reveal-step-2" data-reveal-item="up">
-              {isGroomSite ? "Xuân Tú & Thu Thảo" : "Thu Thảo & Xuân Tú"}
+            <h2
+              className="family-announcement-names reveal-step-2"
+              data-reveal-item="up"
+              aria-label="Xuân Tú và Thu Thảo"
+            >
+              <span>Xuân Tú</span>
+              <span className="family-announcement-ampersand" aria-hidden="true">&amp;</span>
+              <span>Thu Thảo</span>
             </h2>
             <span className="family-announcement-heart reveal-step-3" data-reveal-item="zoom" aria-hidden="true">♡</span>
             <h3 className="family-announcement-ceremony reveal-step-3" data-reveal-item="up">
