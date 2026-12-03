@@ -127,39 +127,27 @@ export const defaultInvitation: InvitationSettings = {
     address: "TP. Hồ Chí Minh",
   },
   invitationText:
-    "Trân trọng kính mời bạn đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi.",
+    "Trân trọng kính mời bạn đến dự buổi tiệc chung vui cùng gia đình chúng tôi.",
   weddingDate: "2026-12-19",
-  weddingTime: "10:30",
+  weddingTime: "11:00",
   lunarDate: "11 tháng 11 năm Bính Ngọ",
-  venueName: "Khách sạn Ninh Kiều Riverside",
+  venueName: "Nhà hàng tiệc cưới Ninh Kiều Riverside",
   venueAddress:
-    "Số 02 đường Hai Bà Trưng, phường Tân An, quận Ninh Kiều, thành phố Cần Thơ",
+    "Sảnh Ruby - Tầng 1, Số 02 Hai Bà Trưng, Phường Tân An, TP. Cần Thơ",
   mapUrl:
     "https://www.google.com/maps/place/Ninh+Kieu+Riverside+Hotel/@10.0366252,105.7871173,1080m/data=!3m2!1e3!4b1!4m9!3m8!1s0x31a06382f0044189:0xb75aa051073c9b04!5m2!4m1!1i2!8m2!3d10.0366199!4d105.7896922!16s%2Fg%2F11l6_crk8l?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D",
   schedule: [
     {
       id: "welcome",
-      time: "10:00",
-      title: "Đón khách",
-      description: "Chụp ảnh lưu niệm cùng cô dâu và chú rể",
-    },
-    {
-      id: "ceremony",
       time: "10:30",
-      title: "Lễ thành hôn",
-      description: "Nghi thức chính thức và trao lời nguyện ước",
+      title: "Đón khách",
+      description: "Đón khách và chụp ảnh lưu niệm cùng cô dâu, chú rể",
     },
     {
       id: "reception",
       time: "11:00",
       title: "Khai tiệc",
       description: "Cùng nâng ly và thưởng thức tiệc cưới",
-    },
-    {
-      id: "farewell",
-      time: "13:00",
-      title: "Gửi lời cảm ơn",
-      description: "Khép lại ngày vui bằng những khoảnh khắc đáng nhớ",
     },
   ],
   dressCode: {

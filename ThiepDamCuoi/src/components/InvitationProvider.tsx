@@ -45,7 +45,7 @@ export type {
 } from "@/lib/invitation";
 
 const INVITATION_STORAGE_KEY = "wedding-invitation:settings:v1";
-const INVITATION_STORAGE_VERSION = 2;
+const INVITATION_STORAGE_VERSION = 3;
 const LEGACY_DEFAULT_WEDDING_DATE = "2026-12-20";
 const LEGACY_DEFAULT_LUNAR_DATE = "12 tháng 11 năm Bính Ngọ";
 const LEGACY_DEFAULT_GROOM_NAME = "Nguyễn Minh Khang";
@@ -55,6 +55,38 @@ const LEGACY_DEFAULT_BRIDE_SHORT_NAME = "Ngọc Anh";
 const LEGACY_DEFAULT_VENUE_NAME = "The Adora Center";
 const LEGACY_DEFAULT_VENUE_ADDRESS =
   "431 Hoàng Văn Thụ, Phường 4, Quận Tân Bình, TP. Hồ Chí Minh";
+const PREVIOUS_DEFAULT_INVITATION_TEXT =
+  "Trân trọng kính mời bạn đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi.";
+const PREVIOUS_DEFAULT_WEDDING_TIME = "10:30";
+const PREVIOUS_DEFAULT_VENUE_NAME = "Khách sạn Ninh Kiều Riverside";
+const PREVIOUS_DEFAULT_VENUE_ADDRESS =
+  "Số 02 đường Hai Bà Trưng, phường Tân An, quận Ninh Kiều, thành phố Cần Thơ";
+const PREVIOUS_DEFAULT_SCHEDULE: WeddingScheduleItem[] = [
+  {
+    id: "welcome",
+    time: "10:00",
+    title: "Đón khách",
+    description: "Chụp ảnh lưu niệm cùng cô dâu và chú rể",
+  },
+  {
+    id: "ceremony",
+    time: "10:30",
+    title: "Lễ thành hôn",
+    description: "Nghi thức chính thức và trao lời nguyện ước",
+  },
+  {
+    id: "reception",
+    time: "11:00",
+    title: "Khai tiệc",
+    description: "Cùng nâng ly và thưởng thức tiệc cưới",
+  },
+  {
+    id: "farewell",
+    time: "13:00",
+    title: "Gửi lời cảm ơn",
+    description: "Khép lại ngày vui bằng những khoảnh khắc đáng nhớ",
+  },
+];
 
 export interface InvitationContextValue {
   invitation: InvitationSettings;
@@ -156,6 +188,19 @@ function normalizeSchedule(value: unknown): WeddingScheduleItem[] {
   });
 }
 
+function schedulesMatch(
+  first: WeddingScheduleItem[],
+  second: WeddingScheduleItem[],
+): boolean {
+  return first.length === second.length && first.every((item, index) => {
+    const other = second[index];
+    return item.id === other.id &&
+      item.time === other.time &&
+      item.title === other.title &&
+      item.description === other.description;
+  });
+}
+
 function normalizeDressColors(value: unknown): DressCodeColor[] {
   if (!Array.isArray(value)) {
     return defaultInvitation.dressCode.colors.map((color) => ({ ...color }));
@@ -229,9 +274,18 @@ function normalizeInvitation(value: unknown): InvitationSettings {
   const isLegacyDefaultVenue =
     storedVenueName === LEGACY_DEFAULT_VENUE_NAME &&
     storedVenueAddress === LEGACY_DEFAULT_VENUE_ADDRESS;
+  const storedVersion =
+    typeof source.storageVersion === "number" ? source.storageVersion : 0;
+  const shouldMigratePrintedInvitation = storedVersion < 3;
+  const storedInvitationText = stringOr(source.invitationText, fallback.invitationText);
+  const storedWeddingTime = stringOr(source.weddingTime, fallback.weddingTime);
+  const storedSchedule = normalizeSchedule(source.schedule);
+  const isPreviousDefaultVenue =
+    storedVenueName === PREVIOUS_DEFAULT_VENUE_NAME &&
+    storedVenueAddress === PREVIOUS_DEFAULT_VENUE_ADDRESS;
   const storedMusicUrl = stringOr(source.musicUrl, fallback.musicUrl);
   const shouldMigrateLegacyMusic =
-    source.storageVersion !== INVITATION_STORAGE_VERSION && !storedMusicUrl.trim();
+    storedVersion < 2 && !storedMusicUrl.trim();
 
   return {
     groomName: isLegacyDefaultCouple ? fallback.groomName : storedGroomName,
@@ -240,14 +294,32 @@ function normalizeInvitation(value: unknown): InvitationSettings {
     brideShortName: isLegacyDefaultCouple ? fallback.brideShortName : storedBrideShortName,
     groomFamily: normalizeFamily(source.groomFamily, fallback.groomFamily),
     brideFamily: normalizeFamily(source.brideFamily, fallback.brideFamily),
-    invitationText: stringOr(source.invitationText, fallback.invitationText),
+    invitationText:
+      shouldMigratePrintedInvitation && storedInvitationText === PREVIOUS_DEFAULT_INVITATION_TEXT
+        ? fallback.invitationText
+        : storedInvitationText,
     weddingDate: isLegacyDefaultDate ? fallback.weddingDate : storedWeddingDate,
-    weddingTime: stringOr(source.weddingTime, fallback.weddingTime),
+    weddingTime:
+      shouldMigratePrintedInvitation && storedWeddingTime === PREVIOUS_DEFAULT_WEDDING_TIME
+        ? fallback.weddingTime
+        : storedWeddingTime,
     lunarDate: isLegacyDefaultDate ? fallback.lunarDate : storedLunarDate,
-    venueName: isLegacyDefaultVenue ? fallback.venueName : storedVenueName,
-    venueAddress: isLegacyDefaultVenue ? fallback.venueAddress : storedVenueAddress,
-    mapUrl: isLegacyDefaultVenue ? fallback.mapUrl : stringOr(source.mapUrl, fallback.mapUrl),
-    schedule: normalizeSchedule(source.schedule),
+    venueName:
+      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+        ? fallback.venueName
+        : storedVenueName,
+    venueAddress:
+      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+        ? fallback.venueAddress
+        : storedVenueAddress,
+    mapUrl:
+      isLegacyDefaultVenue || (shouldMigratePrintedInvitation && isPreviousDefaultVenue)
+        ? fallback.mapUrl
+        : stringOr(source.mapUrl, fallback.mapUrl),
+    schedule:
+      shouldMigratePrintedInvitation && schedulesMatch(storedSchedule, PREVIOUS_DEFAULT_SCHEDULE)
+        ? fallback.schedule.map((item) => ({ ...item }))
+        : storedSchedule,
     dressCode: normalizeDressCode(source.dressCode, fallback.dressCode),
     heroImage: fallback.heroImage,
     coupleImage: fallback.coupleImage,
