@@ -3,7 +3,11 @@ import { Be_Vietnam_Pro, Dancing_Script, Playfair_Display } from "next/font/goog
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { InvitationProvider } from "@/components/InvitationProvider";
-import { getDefaultInvitation, getInvitationSiteFromHostname } from "@/lib/invitation";
+import {
+  getDefaultInvitation,
+  getInvitationSiteFromHostname,
+  GROOM_INVITATION_SITE,
+} from "@/lib/invitation";
 import "./globals.css";
 
 const sansFont = Be_Vietnam_Pro({
@@ -29,10 +33,50 @@ const scriptFont = Dancing_Script({
   fallback: ["Segoe Script", "cursive"],
 });
 
-export const metadata: Metadata = {
-  title: "Thiệp cưới | Xuân Tú & Thu Thảo",
-  description: "Thiệp mời cưới điện tử với trang quản lý nội dung và hình ảnh.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const hostname = (await headers()).get("host") ?? "";
+  const site = getInvitationSiteFromHostname(hostname);
+  const isGroomSite = site === GROOM_INVITATION_SITE;
+  const canonicalUrl = isGroomSite
+    ? "https://xuantu-with-thuthao.lvtrieu.com/"
+    : "https://thuthao-with-xuantu.lvtrieu.com/";
+  const title = isGroomSite
+    ? "💍 Xuân Tú & Thu Thảo | Ngày anh đón em"
+    : "💍 Thu Thảo & Xuân Tú | Ngày em theo anh";
+  const description = isGroomSite
+    ? "Ngày anh nắm tay em về chung một mái nhà, viết tiếp câu chuyện yêu thương bằng hai chữ gia đình. Thân mời bạn đến chung vui cùng chúng mình!"
+    : "Ngày em khoác lên mình chiếc váy cưới, cũng là ngày chúng mình bắt đầu một hành trình mới. Thân mời bạn đến chung vui cùng chúng mình!";
+  const previewImage = new URL("/images/social-preview.jpg", canonicalUrl);
+
+  return {
+    metadataBase: new URL(canonicalUrl),
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: canonicalUrl,
+      siteName: "Thiệp cưới Xuân Tú & Thu Thảo",
+      title,
+      description,
+      images: [
+        {
+          url: previewImage,
+          width: 2561,
+          height: 1707,
+          alt: "Ảnh cưới Xuân Tú và Thu Thảo",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [previewImage],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
