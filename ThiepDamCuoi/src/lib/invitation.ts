@@ -189,7 +189,8 @@ export const defaultInvitation: InvitationSettings = {
 
 export function getInvitationSiteFromHostname(hostname: string): InvitationSite {
   const normalizedHostname = hostname.trim().toLowerCase().split(":")[0];
-  return normalizedHostname === "xuantuthuthao.lvtrieu.com"
+  return normalizedHostname === "xuantu-with-thuthao.lvtrieu.com" ||
+    normalizedHostname === "xuantuthuthao.lvtrieu.com"
     ? GROOM_INVITATION_SITE
     : BRIDE_INVITATION_SITE;
 }
