@@ -507,7 +507,6 @@ export function WeddingInvitation({
 
         <section className="family-section invitation-section" id="our-story">
           <div className="family-announcement" data-invite-reveal="sequence">
-            {isGroomSite ? <span className="family-announcement-side" data-reveal-item="up">Đàng trai</span> : null}
             <p className="family-announcement-kicker reveal-step-1" data-reveal-item="up">
               Hai gia đình hân hoan chia sẻ tin vui
             </p>

@@ -631,16 +631,6 @@
   text-align: center;
 }
 
-.family-announcement-side {
-  display: block;
-  margin-bottom: 16px;
-  color: var(--invite-wine);
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-}
-
 .family-announcement-kicker {
   margin: 0;
   color: var(--invite-gold);
