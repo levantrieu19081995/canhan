@@ -1651,6 +1651,119 @@
   line-height: 0;
 }
 
+.groom-gift-qr-section {
+  padding: 76px 28px;
+  background:
+    radial-gradient(circle at 12% 10%, rgb(178 137 71 / 12%) 0 1px, transparent 1.6px) 0 0 / 24px 24px,
+    color-mix(in srgb, var(--invite-paper) 95%, var(--invite-gold));
+}
+
+.groom-gift-qr-section .section-heading > span {
+  display: block;
+  max-width: 360px;
+  margin: 0 auto;
+  color: var(--invite-muted);
+  font-family: var(--font-serif), serif;
+  font-size: .75rem;
+  line-height: 1.75;
+}
+
+.groom-gift-qr-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 172px) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  max-width: 430px;
+  margin: 30px auto 0;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--invite-gold) 58%, transparent);
+  background: rgb(255 253 247 / 92%);
+  box-shadow: 0 18px 44px rgb(88 48 34 / 14%);
+}
+
+.groom-gift-qr-card::before,
+.groom-gift-qr-card::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.groom-gift-qr-card::before {
+  top: 8px;
+  left: 8px;
+  border-top: 1px solid var(--invite-wine);
+  border-left: 1px solid var(--invite-wine);
+}
+
+.groom-gift-qr-card::after {
+  right: 8px;
+  bottom: 8px;
+  border-right: 1px solid var(--invite-wine);
+  border-bottom: 1px solid var(--invite-wine);
+}
+
+.groom-gift-qr-frame {
+  padding: 8px;
+  border: 1px solid rgb(178 137 71 / 36%);
+  background: #fff;
+}
+
+.groom-gift-qr-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.groom-gift-qr-details {
+  min-width: 0;
+  text-align: left;
+}
+
+.groom-gift-qr-details > span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--invite-gold);
+  font-size: .57rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.groom-gift-qr-details > strong {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--invite-wine);
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+}
+
+.groom-gift-qr-details p {
+  margin: 7px 0;
+  color: var(--invite-ink);
+  font-size: .69rem;
+  line-height: 1.45;
+}
+
+.groom-gift-qr-details p b {
+  display: block;
+  color: var(--invite-muted);
+  font-size: .54rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.groom-gift-qr-details small {
+  display: block;
+  margin-top: 14px;
+  color: var(--invite-muted);
+  font-size: .56rem;
+  line-height: 1.55;
+}
+
 .gift-section {
   padding: 64px 36px;
   text-align: center;
@@ -2145,6 +2258,20 @@
 
   .love-video-list {
     grid-template-columns: 1fr;
+  }
+
+  .groom-gift-qr-card {
+    grid-template-columns: 1fr;
+    max-width: 290px;
+  }
+
+  .groom-gift-qr-frame {
+    max-width: 176px;
+    margin: 0 auto;
+  }
+
+  .groom-gift-qr-details {
+    text-align: center;
   }
 
   .wedding-timeline::before {

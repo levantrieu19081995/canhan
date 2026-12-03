@@ -104,6 +104,7 @@ const PREVIOUS_DEFAULT_SCHEDULE: WeddingScheduleItem[] = [
 ];
 
 export interface InvitationContextValue {
+  site: InvitationSite;
   invitation: InvitationSettings;
   setInvitation: Dispatch<SetStateAction<InvitationSettings>>;
   loveVideos: LoveVideo[];
@@ -683,6 +684,7 @@ export function InvitationProvider({
 
   const contextValue = useMemo<InvitationContextValue>(
     () => ({
+      site,
       invitation,
       setInvitation,
       loveVideos,
@@ -696,6 +698,7 @@ export function InvitationProvider({
       isHydrated,
     }),
     [
+      site,
       invitation,
       loveVideos,
       rsvps,
