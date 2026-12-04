@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = isGroomSite
     ? "Ngày anh nắm tay em về chung một mái nhà, viết tiếp câu chuyện yêu thương bằng hai chữ gia đình. Thân mời bạn đến chung vui cùng chúng mình!"
     : "Ngày em khoác lên mình chiếc váy cưới, cũng là ngày chúng mình bắt đầu một hành trình mới. Thân mời bạn đến chung vui cùng chúng mình!";
-  const previewImage = new URL("/images/couple-hero-main.jpg", canonicalUrl);
+  const previewImage = new URL("/images/couple-hero-3.jpg", canonicalUrl);
 
   return {
     metadataBase: new URL(canonicalUrl),
@@ -63,8 +63,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: previewImage,
-          width: 1024,
-          height: 1536,
+          width: 1600,
+          height: 2400,
           alt: "Ảnh cưới Xuân Tú và Thu Thảo",
         },
       ],

@@ -1156,7 +1156,7 @@ export default function AdminPage() {
                   <div className="folder-guide">
                     <strong>Nguồn ảnh đang sử dụng</strong>
                     <div>
-                      <span><code>couple-hero.png</code> ảnh bìa</span>
+                      <span><code>couple-hero-3.jpg</code> ảnh bìa</span>
                       <span><code>couple-announcement.jpg</code> ảnh cặp đôi</span>
                       <span><code>couple-window.png</code> ảnh cảm ơn</span>
                       <span><code>anh-cuoi/*</code> toàn bộ ảnh album</span>
@@ -1202,7 +1202,7 @@ export default function AdminPage() {
                           <small>{hint}</small>
                           <code>
                             {field === "heroImage"
-                              ? "couple-hero.png"
+                              ? "couple-hero-3.jpg"
                               : field === "coupleImage"
                                 ? "couple-announcement.jpg"
                                 : "couple-window.png"}

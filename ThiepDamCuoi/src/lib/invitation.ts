@@ -168,7 +168,7 @@ export const defaultInvitation: InvitationSettings = {
       { id: "brown", name: "Nâu", hex: "#7B5B4B" },
     ],
   },
-  heroImage: "/images/couple-hero-main.jpg",
+  heroImage: "/images/couple-hero-3.jpg",
   coupleImage: "/images/couple-announcement.jpg",
   thankYouImage: "/images/couple-window.png",
   gallery: [],
